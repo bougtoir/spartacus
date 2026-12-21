@@ -1,0 +1,24 @@
+name: Public Evidence Validation CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run standalone public evidence validator
+        run: python3 scripts/validate_evidence.py
+
+      - name: Run unit tests and negative controls
+        run: python3 -m unittest discover -s tests -v

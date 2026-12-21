@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+title: "SPARTACUS: Institutional Evidence and Reproducible Checks"
+message: "If you reference the comparative institutional evidence tables or validation scripts in this repository, please cite this public research-support repository."
+type: software
+authors:
+  - alias: "bougtoir"
+repository-code: "https://github.com/bougtoir/spartacus"
+keywords:
+  - occupational mobility
+  - migrant labour
+  - skills recognition
+  - institutional design
+  - provider accountability
+  - vocational education
+  - Japan
