@@ -27,9 +27,9 @@ class TestValidatePublicEvidence(unittest.TestCase):
     def test_real_public_data_passes(self) -> None:
         ok, stats, errors = ve.validate_public_evidence(self.data_dir)
         self.assertTrue(ok, f"Unexpected validation errors: {errors}")
-        self.assertGreaterEqual(stats["sources"], 50)
-        self.assertEqual(stats["cases"], 10)
-        self.assertEqual(stats["observed_cases"], 9)
+        self.assertEqual(stats["sources"], 65)
+        self.assertEqual(stats["cases"], 11)
+        self.assertEqual(stats["observed_cases"], 10)
         self.assertEqual(stats["proposed_cases"], 1)
 
     def test_nc1_missing_source_id_fails(self) -> None:
@@ -105,7 +105,8 @@ class TestValidatePublicEvidence(unittest.TestCase):
             with ev.open("r", encoding="utf-8", newline="") as fh:
                 rows = list(csv.reader(fh))
             lim_idx = rows[0].index("uncertainty_and_limits")
-            rows[-1][lim_idx] = "Empirical efficacy confirmed in field rollout."
+            prop_idx = next(i for i, r in enumerate(rows[1:], 1) if r[rows[0].index("evidence_status")] == "proposed_untested")
+            rows[prop_idx][lim_idx] = "Empirical efficacy confirmed in field rollout."
             with ev.open("w", encoding="utf-8", newline="") as fh:
                 csv.writer(fh).writerows(rows)
             ok, _, errors = ve.validate_public_evidence(d)
