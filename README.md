@@ -68,15 +68,15 @@ python3 -m unittest discover -s tests -v
 
 Figure generation (`scripts/build_conceptual_figures.py`) is **not** standard-library-only; it requires the exact pinned dependencies in `requirements.txt` and Liberation Serif system fonts:
 
-- **Canonical pinned environment**: Ubuntu 22.04 LTS (`x86_64`, glibc 2.35), Python `3.10.12`, Matplotlib `3.10.9` (bundled FreeType `2.6.1`), Pillow `12.3.0`, NumPy `2.2.6`, `fonts-liberation` (`1:1.07.4-11`), `fonts-liberation2` (`2.1.5-1`), locale `C.UTF-8`.
-- **Deterministic metadata controls**: `SOURCE_DATE_EPOCH=1798502400`, `svg.hashsalt=spartacus-conceptual-v2`, normalized EPS `%%CreationDate: 2026-12-29T00:00:00Z`, empty PDF/SVG author metadata.
+- **Canonical pinned environment**: Ubuntu 22.04 LTS (`x86_64`, glibc 2.35), Python `3.10.12`, Matplotlib `3.10.9` (bundled FreeType `2.6.1`), Pillow `12.3.0`, NumPy `2.2.6`, `fonts-liberation2` (`2.1.5-1`), locale `C.UTF-8`.
+- **Deterministic metadata controls**: `matplotlib.rcdefaults()`, `SOURCE_DATE_EPOCH=1798502400`, `svg.hashsalt=spartacus-conceptual-v2`, `pdf.compression=6`, normalized EPS `%%CreationDate: 2026-12-29T00:00:00Z`, empty PDF/SVG author metadata.
 - **Reproducibility scope**:
-  - *Same pinned environment*: Two independent builds reproduce all 12 output files (3 figures × EPS/SVG/PDF/PNG) **byte-for-byte** (0.0000% PNG pixel difference).
+  - *Same pinned environment*: Two independent builds (with isolated `MPLCONFIGDIR` caches) reproduce all 12 output files (3 figures × EPS/SVG/PDF/PNG) **byte-for-byte** (0.0000% PNG pixel difference).
   - *Cross-environment builds* (different OS, FreeType version, or font files): Vector geometry and normalized SVG text labels remain semantically identical, while raster PNG sub-pixel glyph hinting can differ slightly (typically ~0.5%–1.0% of pixels) and should be treated as a cross-environment diagnostic rather than a byte-identical match.
 
 ```bash
 # On Ubuntu 22.04 (or matching container):
-sudo apt-get update && sudo apt-get install -y fonts-liberation fonts-liberation2
+sudo apt-get update && sudo apt-get install -y fonts-liberation2
 python3 -m venv .venv && source .venv/bin/activate
 pip install --no-cache-dir -r requirements.txt
 SOURCE_DATE_EPOCH=1798502400 LC_ALL=C.UTF-8 LANG=C.UTF-8 \

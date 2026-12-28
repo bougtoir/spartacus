@@ -12,10 +12,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install pinned Liberation Serif system fonts
+      - name: Install pinned Liberation Serif v2 system font
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends fonts-liberation fonts-liberation2
+          sudo apt-get install -y --no-install-recommends fonts-liberation2
 
       - name: Set up pinned Python
         uses: actions/setup-python@v5
@@ -31,14 +31,14 @@ jobs:
       - name: Run unit tests and negative controls
         run: python3 -m unittest discover -s tests -v
 
-      - name: Regenerate conceptual figures twice and verify 12/12 byte-identity
+      - name: Regenerate conceptual figures twice (isolated font caches) and verify 12/12 byte-identity
         env:
           SOURCE_DATE_EPOCH: "1798502400"
           LC_ALL: "C.UTF-8"
           LANG: "C.UTF-8"
         run: |
-          python3 scripts/build_conceptual_figures.py --out-dir /tmp/spartacus_ci_build1
-          python3 scripts/build_conceptual_figures.py --out-dir /tmp/spartacus_ci_build2
+          MPLCONFIGDIR=/tmp/mpl_cache_1 python3 scripts/build_conceptual_figures.py --out-dir /tmp/spartacus_ci_build1
+          MPLCONFIGDIR=/tmp/mpl_cache_2 python3 scripts/build_conceptual_figures.py --out-dir /tmp/spartacus_ci_build2
           python3 - <<'EOF'
           import hashlib, pathlib, sys
           b1 = pathlib.Path("/tmp/spartacus_ci_build1")
