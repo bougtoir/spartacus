@@ -7,18 +7,49 @@ on:
 
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Python
+      - name: Install pinned Liberation Serif v2 system font
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fonts-liberation2
+
+      - name: Set up pinned Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.10.12"
+
+      - name: Install pinned figure-generation dependencies
+        run: pip install --no-cache-dir -r requirements.txt
 
       - name: Run standalone public evidence validator
         run: python3 scripts/validate_evidence.py
 
       - name: Run unit tests and negative controls
         run: python3 -m unittest discover -s tests -v
+
+      - name: Regenerate conceptual figures twice (isolated font caches) and verify 12/12 byte-identity
+        env:
+          SOURCE_DATE_EPOCH: "1798502400"
+          LC_ALL: "C.UTF-8"
+          LANG: "C.UTF-8"
+        run: |
+          MPLCONFIGDIR=/tmp/mpl_cache_1 python3 scripts/build_conceptual_figures.py --out-dir /tmp/spartacus_ci_build1
+          MPLCONFIGDIR=/tmp/mpl_cache_2 python3 scripts/build_conceptual_figures.py --out-dir /tmp/spartacus_ci_build2
+          python3 - <<'EOF'
+          import hashlib, pathlib, sys
+          b1 = pathlib.Path("/tmp/spartacus_ci_build1")
+          b2 = pathlib.Path("/tmp/spartacus_ci_build2")
+          files1 = sorted(p.name for p in b1.iterdir() if p.is_file())
+          files2 = sorted(p.name for p in b2.iterdir() if p.is_file())
+          assert files1 == files2 and len(files1) == 12, f"Unexpected file set: {files1}"
+          for name in files1:
+              h1 = hashlib.sha256((b1 / name).read_bytes()).hexdigest()
+              h2 = hashlib.sha256((b2 / name).read_bytes()).hexdigest()
+              assert h1 == h2, f"Mismatch on {name}: {h1} != {h2}"
+              print(f"OK {name}: {h1}")
+          print("CI DETERMINISM PASS: 12/12 figure files byte-identical across two fresh builds.")
+          EOF
