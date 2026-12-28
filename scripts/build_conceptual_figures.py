@@ -27,8 +27,23 @@ os.environ.setdefault("SOURCE_DATE_EPOCH", "1798502400")  # 2026-12-29T00:00:00Z
 
 import matplotlib
 matplotlib.use("Agg")
+import matplotlib.font_manager as fm
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
+
+# Reset to library defaults so any user matplotlibrc cannot alter rendering or PDF compression
+matplotlib.rcdefaults()
+
+# Deterministically prefer Liberation Serif v2 (fonts-liberation2) if both v1 and v2 are installed
+_lib2_serif = [
+    f for f in fm.fontManager.ttflist
+    if f.name == "Liberation Serif" and "/liberation2/" in f.fname.replace("\\", "/")
+]
+if len(_lib2_serif) >= 4:
+    fm.fontManager.ttflist = [
+        f for f in fm.fontManager.ttflist
+        if not (f.name == "Liberation Serif" and "/liberation2/" not in f.fname.replace("\\", "/"))
+    ]
 
 PINNED_FONT_STACK = ["Liberation Serif", "DejaVu Serif"]
 
@@ -38,10 +53,14 @@ plt.rcParams.update({
     "axes.edgecolor": "none",
     "figure.facecolor": "white",
     "savefig.facecolor": "white",
+    "savefig.dpi": 300,
+    "savefig.bbox": None,
+    "savefig.pad_inches": 0.1,
     "svg.fonttype": "none",
     "svg.hashsalt": "spartacus-conceptual-v2",
     "ps.fonttype": 42,
     "pdf.fonttype": 42,
+    "pdf.compression": 6,
 })
 
 NAVY = "#1B365D"
